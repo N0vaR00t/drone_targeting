@@ -1,0 +1,39 @@
+# Мережа ДЗ 10: сервер → адаптер ядра ⇄ проксі ⇄ клієнт.
+#
+# Файл розрахований на таке розташування у ВЛАСНОМУ репозиторії проєкту:
+#
+#   <корінь проєкту>/
+#       docker-compose.yml     ← цей файл
+#       Dockerfile             ← образ адаптера ядра (пишете ви)
+#       net/                   ← тека hw10-network-adapter цілком
+#
+#   docker compose up --build --abort-on-container-exit --exit-code-from client
+
+services:
+  server:                       # наданий сервер-генератор сценаріїв (TCP)
+    build: { context: ./net, dockerfile: provided/Dockerfile }
+    command: ["server", "--port", "7000", "--interval-ms", "2000",
+              "--missions", "/missions", "--state-file", "/state/last_id"]
+    volumes: [server-state:/state]
+
+  adapter:                      # адаптер ядра (ваш образ; аргументи — на ваш розсуд)
+    build: .
+    command: ["--server-host", "server", "--server-port", "7000",
+              "--udp-port", "9000", "--history", "16"]
+    depends_on: [server]
+
+  proxy:                        # наданий проксі нестабільного каналу (UDP)
+    build: { context: ./net, dockerfile: provided/Dockerfile }
+    command: ["proxy", "--listen", "9500", "--upstream", "adapter:9000",
+              "--drop", "0.2", "--dup", "0.05", "--corrupt", "0.05",
+              "--delay-ms", "200", "--seed", "42"]
+    depends_on: [adapter]
+
+  client:                       # наданий наземний клієнт (UDP)
+    build: { context: ./net, dockerfile: provided/Dockerfile }
+    command: ["client", "--host", "proxy", "--port", "9500", "--count", "24",
+              "--missions", "/missions", "--expected", "/expected"]
+    depends_on: [proxy]
+
+volumes:
+  server-state:
