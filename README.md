@@ -70,7 +70,10 @@ ctest --test-dir build-debug -R Regression
 QT_QPA_PLATFORM=offscreen QT_QUICK_CONTROLS_STYLE=Basic ./build/drop_test_app  
 
 **запуск з дисплеєм**:  
-cmake --build build --target drop_test_app && ./build/drop_test_app
+cmake --build build --target drop_test_app && ./build/drop_test_app  
+
+**запуск збірки без qml**  
+cmake -S . -B build-noqt -DCMAKE_DISABLE_FIND_PACKAGE_Qt6=ON && cmake --build build-noqt -j
 
 <h4>Діагностика</h4>
 cmake -S . -B build/sanitizers \
