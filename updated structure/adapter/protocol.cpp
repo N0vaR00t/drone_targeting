@@ -41,8 +41,8 @@ double radius_of(const std::string& weapon) {
 
 void History::add(Record record) {
 
-    if (records_.size() == 16) records_.pop_front();
     records_.push_back(std::move(record));
+    if (records_.size() > 16) records_.pop_front();
 }
 
 const Record* History::find(long id) const {
