@@ -24,6 +24,24 @@
 
 Вузли знаходять один одного за іменами. Для локального запуску працюють на одному комп'ютері.
 
+<h2>Операторський застосунок</h2> 
+
+<h3>Потрібні: CMake, C++, Qt 6.5+, Docker Compose. Ядро й тести можна збирати без Qt.<h3>  
+  
+  <h3>Збирання:</h3>
+  <pre><code>cmake -S . -B build
+cmake --build build --target operator_console</code></pre>
+
+  <h3>Запуск:</h3>
+  <pre><code>docker compose -f operator_console/docker-compose.yml up --build -d</code></pre>
+
+  <h3>Запуск застосунку:</h3>
+  <pre><code>./build/operator_console/operator_console --host 127.0.0.1 --port 9500</code></pre>
+
+  <h3>Зупинка контейнерів:</h3>
+  <pre><code>docker compose -f operator_console/docker-compose.yml down</code></pre>
+</section>
+
 <h2>Формат вводу:</h2>  
 
 **Для вводу через інтерфейс дивитись в секції "Інтерфейс на Qt".**
@@ -31,30 +49,30 @@
 Перша команда в терміналі для компіляції - g++ -std=c++17 -Wall -Wextra main.cpp -o drop_calc
 
 <h3>Приклад 1 — запуск на одному файлі через аргументи:</h3>
-./drop_calc --input-file scenario.txt --output-file result.txt --trajectory hover|forward - Порядок аргументів не фіксований, модель траєкторії за замовчуванням
-hover.
+ <pre><code>./drop_calc --input-file scenario.txt --output-file result.txt --trajectory hover|forward</code></pre> 
+Порядок аргументів не фіксований, модель траєкторії за замовчуванням hover.
 
 <h3>Приклад 2 — пакетна обробка теки - використовує run-all.sh:</h3>  
 
-./run-all.sh 
+<pre><code>./run-all.sh</code></pre>
 
 <h3>Приклад 3 — запуск у контейнері - використовує Dockerfile:</h3>
   
-docker build -t drop-calc .  
-docker run --rm drop-calc
+<pre><code>docker build -t drop-calc .  
+docker run --rm drop-calc</code></pre>
 
 <h3>Запуск у мережі контейнерів:</h3>  
 
-docker compose up --build --abort-on-container-exit --exit-code-from client  
+<pre><code>docker compose up --build --abort-on-container-exit --exit-code-from client</code></pre>  
 
 **журнал одного вузла**:  
-docker compose logs adapter  
+<pre><code>docker compose logs adapter</code></pre>  
 
 **перевірка перепідключення адаптера**:  
-docker compose restart server  
+<pre><code>docker compose restart server</code></pre>  
 
 **зупинити й видалити том зі станом сервера**:  
-docker compose down -v  
+<pre><code>docker compose down -v</code></pre>  
 
 Успіх — останній рядок клієнта client: OK і код завершення 0.
 
@@ -63,35 +81,35 @@ docker compose down -v
 <h4>Під час першої конфігурації CMake завантажить GoogleTest.</h4>
 
 **увесь набір**:  
-ctest --test-dir build-debug --output-on-failure  
+<pre><code>ctest --test-dir build-debug --output-on-failure</code></pre>    
 
 **лише регресійна частина**:  
-ctest --test-dir build-debug -R Regression  
+<pre><code>ctest --test-dir build-debug -R Regression</code></pre>    
 
 **перелік без запуску**:  
-./build-debug/drop_core_tests --gtest_list_tests  
+<pre><code>./build-debug/drop_core_tests --gtest_list_tests</code></pre>    
 
 **незалежність від порядку**:  
-./build-debug/drop_core_tests --gtest_shuffle     
+<pre><code>/build-debug/drop_core_tests --gtest_shuffle</code></pre>       
 
 <h3>Інтерфейс на Qt</h3>  
 
 Інтерфейс на QML. Лінкується до бібліотеки ядра й викликає її напряму. Дані вводяться вручну через поля інтерфейсу.  
 
 **запуск без дисплея (контейнер, SSH)**:  
-QT_QPA_PLATFORM=offscreen QT_QUICK_CONTROLS_STYLE=Basic ./build/drop_test_app  
+<pre><code>QT_QPA_PLATFORM=offscreen QT_QUICK_CONTROLS_STYLE=Basic ./build/drop_test_app</code></pre>    
 
 **запуск з дисплеєм**:  
-cmake --build build --target drop_test_app && ./build/drop_test_app  
+<pre><code>cmake --build build --target drop_test_app && ./build/drop_test_app</code></pre>    
 
 **запуск збірки без qml**  
-cmake -S . -B build-noqt -DCMAKE_DISABLE_FIND_PACKAGE_Qt6=ON && cmake --build build-noqt -j
+<pre><code> -S . -B build-noqt -DCMAKE_DISABLE_FIND_PACKAGE_Qt6=ON && cmake --build build-noqt -j</code></pre>  
 
 <h4>Діагностика</h4>
-cmake -S . -B build/sanitizers \
+<pre><code>cmake -S . -B build/sanitizers \
   -DCMAKE_BUILD_TYPE=Debug \
   -DENABLE_SANITIZERS=ON
-cmake --build build/sanitizers
+cmake --build build/sanitizers</code></pre>  
 
 <h3>Склад набору тестів</h3>
 
