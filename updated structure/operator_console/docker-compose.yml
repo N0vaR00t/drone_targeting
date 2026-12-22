@@ -1,0 +1,59 @@
+services:
+  server:
+    build:
+      context: ../net
+      dockerfile: provided/Dockerfile
+    command:
+      - server
+      - --port
+      - "7000"
+      - --interval-ms
+      - "3000"
+      - --missions
+      - /missions
+      - --state-file
+      - /state/last_id
+    volumes:
+      - server-state:/state
+
+  adapter:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    command:
+      - --server-host
+      - server
+      - --server-port
+      - "7000"
+      - --udp-port
+      - "9000"
+      - --history
+      - "16"
+    depends_on:
+      - server
+
+  proxy:
+    build:
+      context: ../net
+      dockerfile: provided/Dockerfile
+    command:
+      - proxy
+      - --listen
+      - "9500"
+      - --upstream
+      - adapter:9000
+      - --drop
+      - "0.15"
+      - --dup
+      - "0.05"
+      - --corrupt
+      - "0.05"
+      - --delay-ms
+      - "200"
+    ports:
+      - "9500:9500/udp"
+    depends_on:
+      - adapter
+
+volumes:
+  server-state:
