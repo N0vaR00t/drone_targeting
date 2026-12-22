@@ -22,10 +22,12 @@ else()
 endif()
 option(BUILD_TESTING "Build and run tests as part of the Debug build" ${_drop_calc_testing_default})
 
-add_library(drop_calc_library STATIC library.cpp provided_coverage.h)
-target_include_directories(drop_calc_library PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
+add_library(drop_calc_library STATIC core/library.cpp core/provided_coverage.h)
+target_include_directories(drop_calc_library
+    PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/core"
+)
 
-add_executable(drop_calc main.cpp)
+add_executable(drop_calc app/main.cpp)
 target_link_libraries(drop_calc PRIVATE drop_calc_library)
 
 if(BUILD_TESTING)
@@ -37,10 +39,13 @@ if(BUILD_TESTING)
     FetchContent_MakeAvailable(googletest)
 
     add_executable(drop_core_tests
-        testing/library_unit_tests.cpp
-        testing/library_regression_tests.cpp
+        tests/test_core.cpp
+        tests/test_regression.cpp
     )
     target_link_libraries(drop_core_tests PRIVATE drop_calc_library GTest::gtest_main)
+    target_compile_definitions(drop_core_tests PRIVATE
+        "DATA_DIR=\"${CMAKE_CURRENT_SOURCE_DIR}/net\""
+    )
     include(GoogleTest)
     gtest_discover_tests(drop_core_tests DISCOVERY_MODE PRE_TEST)
 
@@ -53,6 +58,35 @@ if(BUILD_TESTING)
     )
 endif()
 
+add_subdirectory(adapter)
+
+find_package(Qt6 6.5 QUIET COMPONENTS Quick)
+if(Qt6_FOUND)
+    qt_standard_project_setup(REQUIRES 6.5)
+
+    file(GLOB DROP_TEST_APP_QML_FILES CONFIGURE_DEPENDS
+        RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}"
+        "test_app/*.qml"
+    )
+
+    qt_add_executable(drop_test_app
+        test_app/main.cpp
+        test_app/scene_controller.cpp
+        test_app/scene_controller.h
+    )
+
+    qt_add_qml_module(drop_test_app
+        URI DropTestApp
+        VERSION 1.0
+        QML_FILES ${DROP_TEST_APP_QML_FILES}
+    )
+
+    target_link_libraries(drop_test_app PRIVATE Qt6::Quick drop_calc_library)
+    target_compile_options(drop_test_app PRIVATE -Wall -Wextra)
+else()
+    message(STATUS "Qt6 Quick not found; drop_test_app is disabled")
+endif()
+
 if(ENABLE_SANITIZERS)
     target_compile_options(drop_calc_library PRIVATE
         -fsanitize=address,undefined
@@ -61,6 +95,9 @@ if(ENABLE_SANITIZERS)
     set(_drop_calc_sanitizer_targets drop_calc)
     if(BUILD_TESTING)
         list(APPEND _drop_calc_sanitizer_targets drop_core_tests)
+    endif()
+    if(TARGET drop_test_app)
+        list(APPEND _drop_calc_sanitizer_targets drop_test_app)
     endif()
     foreach(target IN LISTS _drop_calc_sanitizer_targets)
         target_compile_options(${target} PRIVATE

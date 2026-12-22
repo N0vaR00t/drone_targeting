@@ -12,7 +12,21 @@
 
 Вузли знаходять один одного за іменами. Для локального запуску працюють на одному комп'ютері.
 
-<h2>Формат вводу:</h2>
+<p>У мережі працюють чотири вузли:</p>  
+
+Сервер --> Адаптер <--> Проксі <--> Клієнт  
+
+Сервер підʼєднаний до адаптера ядра через TCP:7000. 
+
+Адаптер та проксі поєднані UPD:9000. Проксі пересилає датаграми адаптеру, імітуючи нестабільний канал.  
+
+Клієнт та проксі поєднані UPD:9500, клієнт перевіряє відповіді.  
+
+Вузли знаходять один одного за іменами. Для локального запуску працюють на одному комп'ютері.
+
+<h2>Формат вводу:</h2>  
+
+**Для вводу через інтерфейс дивитись в секції "Інтерфейс на Qt".**
 
 Перша команда в терміналі для компіляції - g++ -std=c++17 -Wall -Wextra main.cpp -o drop_calc
 
@@ -58,7 +72,20 @@ ctest --test-dir build-debug -R Regression
 ./build-debug/drop_core_tests --gtest_list_tests  
 
 **незалежність від порядку**:  
-./build-debug/drop_core_tests --gtest_shuffle        
+./build-debug/drop_core_tests --gtest_shuffle     
+
+<h3>Інтерфейс на Qt</h3>  
+
+Інтерфейс на QML. Лінкується до бібліотеки ядра й викликає її напряму. Дані вводяться вручну через поля інтерфейсу.  
+
+**запуск без дисплея (контейнер, SSH)**:  
+QT_QPA_PLATFORM=offscreen QT_QUICK_CONTROLS_STYLE=Basic ./build/drop_test_app  
+
+**запуск з дисплеєм**:  
+cmake --build build --target drop_test_app && ./build/drop_test_app  
+
+**запуск збірки без qml**  
+cmake -S . -B build-noqt -DCMAKE_DISABLE_FIND_PACKAGE_Qt6=ON && cmake --build build-noqt -j
 
 <h4>Діагностика</h4>
 cmake -S . -B build/sanitizers \
