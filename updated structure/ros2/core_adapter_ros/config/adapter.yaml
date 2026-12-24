@@ -1,0 +1,5 @@
+core_adapter_node:
+  ros__parameters:
+    udp_port: 9000
+    history_size: 16
+    poll_interval_ms: 10
