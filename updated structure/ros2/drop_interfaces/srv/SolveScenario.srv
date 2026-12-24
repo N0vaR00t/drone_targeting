@@ -1,0 +1,9 @@
+# Генератор сценаріїв → адаптер ядра: розрахувати сцену й зберегти в історії.
+int64 id             # номер сценарію; видає генератор, номери лише зростають
+string model         # модель траєкторії: hover | forward
+Scenario scenario
+---
+bool accepted        # false — сценарій не прийнято (некоректні дані, номер не зростає)
+string error         # пояснення, якщо accepted == false
+Solution solution
+

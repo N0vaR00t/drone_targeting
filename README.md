@@ -24,6 +24,33 @@
 
 Вузли знаходять один одного за іменами. Для локального запуску працюють на одному комп'ютері.
 
+<h2>Борт на ROS 2</h2>
+
+<p>
+  У <code>ros2/</code> є інтерфейси, генератор сценаріїв і адаптер.
+  Адаптер використовує спільну логіку проєкту.
+</p>
+
+<h3>Збірка і запуск:</h3>
+<pre><code>docker compose build onboard
+docker compose up -d</code></pre>
+
+<h4>Операторський застосунок і перевірки:</h4>
+
+<p>У першому терміналі запустіть операторський застосунок:</p>
+<pre><code>./build/operator_console/operator_console --host 127.0.0.1 --port 9500</code></pre>
+
+<p>У другому терміналі виконайте перевірку відновлення зв’язку:</p>
+<pre><code>docker compose stop proxy
+docker compose start proxy
+docker compose restart onboard</code></pre>
+
+<ul>
+  <li><code>docker compose stop proxy</code> зупиняє проксі, перериваючи зв’язок застосунку з бортом.</li>
+  <li><code>docker compose start proxy</code> запускає проксі знову; застосунок має відновити зв’язок і продовжити роботу.</li>
+  <li><code>docker compose restart onboard</code> перезапускає ROS-борт. Генератор і адаптер запускаються заново, а номер сценарію продовжується зі збереженого стану.</li>
+</ul>
+
 <h2>Формат вводу:</h2>  
 
 **Для вводу через інтерфейс дивитись в секції "Інтерфейс на Qt".**
